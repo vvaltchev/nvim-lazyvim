@@ -1,0 +1,18 @@
+--
+-- Symlinked as ~/.config/nvim/lua/config/options.lua on plain LazyVim boxes
+-- (macOS, Ubuntu -- anything that is not Omarchy), so that nothing in
+-- ~/.config/nvim has to be hand-edited: every file of ours there is a symlink
+-- into this repo, and stays tracked by it.
+--
+-- Safe to own this file wholesale: the LazyVim starter's own version contains
+-- comments only, no code -- nothing is lost by replacing it. Load order is
+-- unaffected either way: LazyVim loads lazyvim.config.options first and
+-- config.options second, which is what makes vlad.options win.
+--
+-- NOT used on Omarchy. There, ~/.config/nvim/lua/config/options.lua must stay
+-- a real file with `require("vlad.options")` appended at the bottom, because
+-- Omarchy's migrations *prepend* lines to it -- through a symlink, those
+-- writes would land in this repo instead. See
+-- CLAUDE.md.
+--
+require("vlad.options")

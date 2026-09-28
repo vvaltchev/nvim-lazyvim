@@ -1,0 +1,270 @@
+Neovim / LazyVim -- my custom keybindings
+=====================================================
+
+(Same on every machine: Omarchy, macOS, and any other plain LazyVim box.)
+
+*** <leader> IS THE SPACEBAR HERE, NOT "\" ***
+
+In my old init.vim, <leader> was "\" (backslash) -- that was plain Vim's
+default. LazyVim changes it to the spacebar. So everywhere below that says
+<leader>, press the space bar, then the rest of the keys -- not backslash.
+
+Pressing "\" here does nothing by itself (it's now "maplocalleader", a
+separate, barely-used thing) -- so whatever you type right after it just
+runs as an ordinary, un-prefixed command instead, UNLESS it's one of the
+few "\X" combos explicitly listed below (\1 and \2 -- see LINE NUMBERS).
+That's a real trap for anything else: "\" then "u" isn't "leader + u", it's
+"nothing, then u" -- and bare "u" is plain Vim's UNDO. If a <leader>
+binding below "does nothing" or seems to undo your last edit, this is
+almost certainly why -- check you pressed Space, not backslash.
+
+This is a plain cheat sheet for the bindings *I* added on top of LazyVim, so I
+don't forget them. It does not attempt to document LazyVim's own
+huge default keymap set -- press <Space> and wait to see that (which-key
+shows a popup of everything available from there).
+
+For the *why* behind any of this (which-key's bug, why some keys ended up
+where they did, etc.), see CLAUDE.md in this same directory.
+
+
+EDITING -- small everyday tweaks
+------------------------------------
+
+  jk              (insert or visual mode) Same as pressing Escape.
+
+  <leader>d       (normal or visual mode) Delete, without overwriting my
+                  last copy. Plain "d"/"x" always overwrite whatever I
+                  last yanked with whatever got deleted -- these two don't.
+  <leader>x       Same, but for a single character (like plain "x").
+
+  ws              Trim trailing whitespace on the current line.
+
+  <leader>ld      Detach the LSP (clangd) from the current buffer, for
+                  when it's getting in the way (e.g. a huge generated file).
+
+
+C/C++ (clangd) -- all LazyVim defaults, none of these are mine
+--------------------------------------------------------------------
+
+Same LSP keys LazyVim gives every language, listed here because two of them
+don't match my old muscle memory:
+
+  gd              Go to definition.
+  gD              Go to declaration.
+  gI              Go to implementation. (was lowercase "gi" in my old config)
+  gr              Find references.
+  gy              Go to type definition.
+  K               Hover documentation.
+  gK              Signature help.
+  <leader>ca      Code action.
+  <leader>cr      Rename. (was <leader>rn in my old config)
+  [d / ]d         Previous / next diagnostic.
+  <leader>ch      Switch between a .c/.cpp file and its header. (new --
+                  my old config had no equivalent)
+
+  (not a keybinding) Trailing whitespace shows with a red background,
+                  always, automatically -- no key needed. This is separate
+                  from the <leader>uW listchars toggle above (see LINE
+                  NUMBERS/WHITESPACE DISPLAY): that shows a dot on every
+                  space when switched on, this specifically flags trailing
+                  whitespace only, all the time. To turn this one off,
+                  flip ENABLE_TRAILING_WHITESPACE_HL to false in
+                  nvim-lazyvim/options.lua.
+
+  (not a keybinding) Typing " ( [ { does NOT auto-insert the matching
+                  closer. LazyVim's default (mini.pairs) does that; fully
+                  disabled here, not just remapped -- see
+                  nvim-lazyvim/plugins/no-autopairs.lua to re-enable.
+
+
+SUBSTITUTE -- replace text with what I copied (gbprod/substitute.nvim)
+-----------------------------------------------------------------------
+
+The idea: copy ("yank") some text first, move the cursor somewhere else, then
+"substitute" -- replace text there with what was copied, in one step,
+instead of delete-then-paste.
+
+Every command below starts with the letter "g". That "g" doesn't mean
+anything special by itself -- it's just the prefix I picked so these commands
+don't collide with anything else. Type it, then the rest of the command.
+
+  gs<motion>      Replace text covered by <motion> with what I last copied.
+                  Examples:
+                    gsiw    replace the word under the cursor
+                    gsw     replace up to the start of the next word
+                    gs$     replace from the cursor to the end of the line
+
+  gss             Replace the whole current line.
+
+  gS              Replace from the cursor to the end of the line.
+
+  (select text, then) gs
+                  Replace the selected text with what I last copied.
+                  E.g.: viw  then  gs   ->  replace the selected word.
+
+Less common -- replacing text across several lines by typed pattern, not by
+copy/paste (this fills in a command-line ":s/.../..." for you and waits for
+the replacement text + Enter):
+
+  gR<motion1><motion2>
+                  <motion1> picks the text to search for, <motion2> picks how
+                  many lines to apply it to. Example: gRiwj on "AAA" replaces
+                  "AAA" with typed text, on this line and the next.
+
+  <leader>rw<motion>
+                  Same idea, but always searches for the whole word under the
+                  cursor (no need for <motion1>).
+
+
+BOOKMARKS -- persistent per-line bookmarks (MattesGroeger/vim-bookmarks)
+--------------------------------------------------------------------------
+
+Bookmarks are little markers you can drop on any line, and they stay there
+even after closing and reopening the file. Default keys, unchanged:
+
+  mm              Toggle a bookmark on the current line (add/remove it).
+  mn              Jump to the next bookmark (in this file).
+  mp              Jump to the previous bookmark.
+  ma              Show every bookmark (from every file) in a list.
+
+
+SESSIONS -- save/restore what I have open (LazyVim's persistence.nvim)
+--------------------------------------------------------------------------
+
+Aliases for LazyVim's own <leader>qs/<leader>qS/<leader>ql/<leader>qd, using
+the F-keys I was used to:
+
+  F5              Save a session now, for the current project directory.
+  F6              Restore the session for the current project directory
+                  (whatever was open last time I saved or quit, here).
+  F7              Restore whatever was open when I last quit, in *whichever*
+                  directory that was -- not necessarily this one.
+
+Note: unlike my old setup, F5 and the "auto-saved on quit" session are the
+*same* file per project (not two separate slots) -- saving with F5 and then
+quitting normally both just overwrite that one file.
+
+
+LINE NUMBERS -- absolute vs relative
+--------------------------------------
+
+Two independent ways to do the same thing -- use whichever comes to mind:
+
+  \1              Absolute line numbers only. (Literal backslash, then 1 --
+                  not <leader>, which is Space here. "\" isn't bound to
+                  anything else on its own, so this works standalone.)
+  \2              Turn relative line numbers on (in addition to absolute).
+
+  <leader>uL      LazyVim's own version of the same thing, as a toggle (one
+                  key, flips back and forth) instead of two separate
+                  always-set-to-X keys. (Don't confuse it with <leader>ul,
+                  lowercase -- that one hides or shows line numbers
+                  entirely, a different feature.)
+
+
+WHITESPACE DISPLAY -- quiet vs verbose
+------------------------------------------
+
+Neovim always shows *some* whitespace markers -- just a tab arrow and a
+marker on non-breaking spaces: quiet enough to leave on all the time.
+(Nvim's own default also marks trailing spaces with a dash, but that landed
+right on top of the always-on red trailing-whitespace highlight below,
+showing as e.g. "---" inside the red block -- dropped, since the red
+highlight already says the same thing on its own.)
+
+  <leader>uW      Switch to my old, much more thorough set instead: also
+                  marks the end of every line, and puts a small dot on
+                  *every* space character, not just trailing ones. Press
+                  again to go back to the quiet default.
+
+This is the same set my old init.vim defined but never actually turned on by
+default (it has no equivalent toggle there either) -- too noisy to leave on
+permanently, useful to switch on for a moment when actually hunting for
+whitespace issues.
+
+
+INLAY HINTS -- the parameter labels inside a line (OFF by default)
+--------------------------------------------------------------------
+
+With inlay hints on, the language server draws extra greyed-out labels
+*inside* the line, most visibly the parameter names at a call site:
+
+    memcpy(dest: buf, src: p, n: 32)
+
+Only "memcpy(buf, p, 32)" is really in the file; the rest is drawn on top.
+LazyVim turns this on for every file its language server supports. I turned
+the default OFF, because it mostly gets in the way -- but it is one keypress
+away when it helps:
+
+  <leader>uh      Show/hide inlay hints, for the current file only. Other
+                  files (and files opened later) stay off until toggled
+                  themselves.
+
+This is LazyVim's own key, not one I added -- same family as <leader>uL and
+<leader>uW above. Press <leader>u and wait to see that whole menu.
+
+
+ANIMATIONS -- all off (snacks.nvim)
+--------------------------------------
+
+LazyVim animates a few things by default. The one that actually got in the
+way was scrolling: jumping to the bottom of a big file with "G" (or paging
+with Ctrl-d) did not move there at once, it scrolled the whole text past me
+first -- which delays seeing where I landed, and over ssh on a slow terminal
+every intermediate step is a full screen repaint, so it lags. All snacks
+animations are now off, scrolling included (the others are the indent-guide
+highlight and the "dim" effect).
+
+  <leader>ua      All snacks animations on/off.
+  <leader>uS      Smooth scrolling on/off, on its own.
+
+Both are LazyVim's own keys, not ones I added, and unlike <leader>uh above
+both are for the whole session, not just the current file. The default
+state is set in nvim-lazyvim/plugins/no-animations.lua.
+
+
+FLASH -- jump anywhere visible on screen (folke/flash.nvim)
+--------------------------------------------------------------
+
+This is a LazyVim default, not something I added -- but it's the reason I
+gave up the plain "s"/"S" keys (they used to be vanilla Vim's "replace
+character"/"replace line", rarely used, and are what substitute.nvim's own
+bare keys collided with before I moved it to "g").
+
+The idea: instead of searching (/word<Enter>) or counting words/lines to move
+the cursor, you point at anything currently on screen in 2-3 keystrokes.
+
+  s<2 characters>
+                  Type "s", then the first 2 letters of whatever you want to
+                  jump to. Every match on screen gets a small label (a, b, c,
+                  ...) next to it. Type that label -> cursor jumps straight
+                  there.
+
+                  Example: word "config" appears 3 times on screen, far from
+                  the cursor. Press s, type "co". Each occurrence gets an
+                  [a]/[b]/[c] tag next to it. Press the letter you want.
+
+  S<2 characters> Same idea, but jumps between syntax elements (functions,
+                  if-blocks, brackets, ...) instead of plain text. More
+                  useful once editing code than plain text.
+
+Worth just trying for a day or two to see if it's worth keeping over plain
+search -- it doesn't cost anything to ignore it and keep using / and f/t as
+before.
+
+
+PER-PROJECT INDENT WIDTH
+------------------------------
+
+Default indent width is 4 spaces. A project that wants something different
+(e.g. one that uses 3) sets it in its own .nvim.lua:
+
+  vim.g.indent_width = 3
+
+Add that line to the project's .nvim.lua (create the file if it doesn't
+have one -- 'exrc' is already on). Note: editing a project's .nvim.lua
+invalidates nvim's trust for it -- next time nvim opens there, it'll ask to
+re-approve ("Found untrusted code"). Press v to view the diff, then move
+focus INTO that preview split (Ctrl-w w or Ctrl-w j) before running :trust
+-- running :trust too early trusts whatever buffer still has focus, not the
+file being reviewed.
