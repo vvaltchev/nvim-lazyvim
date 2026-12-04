@@ -100,6 +100,21 @@ return {
             "--query-driver=" .. (vim.g.clangd_query_driver or DEFAULT_QUERY_DRIVER),
          }
 
+         --
+         -- Mason's clangd package has no Linux arm64 build (its targets are
+         -- darwin x64/arm64, linux_x64_gnu and win_x64 -- upstream clangd
+         -- ships no aarch64 Linux release). Left to Mason, the extra's
+         -- ensure_installed fails on every launch with "[mason-lspconfig]
+         -- failed to install clangd" and no server is enabled at all.
+         -- mason = false makes LazyVim enable clangd straight from PATH
+         -- instead, so there install the distro's clang package (Arch:
+         -- `clang`, Debian/Ubuntu: `clangd`). Every other platform keeps
+         -- Mason's clangd, unchanged.
+         --
+         if jit.os == "Linux" and jit.arch == "arm64" then
+            opts.servers.clangd.mason = false
+         end
+
          return opts
       end,
    },

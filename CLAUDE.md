@@ -929,6 +929,17 @@ introduced by this port:
   `~/.local/share/nvim/mason/bin/clangd`. The overlay leaves this at
   LazyVim's default, so Mason's copy is what runs everywhere; pinning a
   system clangd instead would be a per-machine choice.
+  **Except on Linux arm64, where Mason has no clangd at all.** Its package
+  targets only `darwin_x64`, `darwin_arm64`, `linux_x64_gnu` and `win_x64`
+  (read from `require("mason-registry").get_package("clangd").spec`), so the
+  extra's ensure_installed fails on every launch ("[mason-lspconfig] failed
+  to install clangd") and no clangd is enabled. `lang-clangd.lua` therefore
+  sets `mason = false` for clangd when `jit.os == "Linux"` and
+  `jit.arch == "arm64"`, and LazyVim then enables it straight from `$PATH`.
+  That platform needs the distro's clangd installed (Arch: `clang`,
+  Debian/Ubuntu: `clangd`). Verified on an aarch64 Arch box: empty
+  notifier history, and clangd attaching from `/usr/bin/clangd` with all
+  10 `cmd` flags. Every other platform is unchanged.
 - **`--cross-file-rename`** is reported obsolete by clangd itself now
   (harmless — cross-file rename is default behavior in modern clangd, the
   flag is just a no-op). **`--function-arg-placeholders`** (LazyVim's own
