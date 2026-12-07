@@ -16,9 +16,11 @@ clone's absolute path. Nothing in the Lua code depends on it: every file is
 reached through the `~/.config/nvim/lua/vlad` symlink.
 
 **Installed and verified** on Omarchy (Arch-based, ships its own LazyVim
-config), macOS and Ubuntu 22.04. macOS and Ubuntu use the plain-LazyVim
-procedure (five symlinks); only Omarchy uses the two appended `require`
-lines, and only because its migrations prepend to those files.
+config), macOS, Ubuntu 22.04 and FreeBSD 15.1. macOS, Ubuntu and FreeBSD use
+the plain-LazyVim procedure (five symlinks); only Omarchy uses the two
+appended `require` lines, and only because its migrations prepend to those
+files. FreeBSD (any BSD) runs without Mason — see `no-mason-bsd.lua` under
+"Installed plugins".
 
 ## Repo layout
 
@@ -448,6 +450,26 @@ with any binding change made here.
   watch the indent scope guide grow on screen showed no change at 6–600ms
   sampling either way, so that consumer was verified by its
   `Snacks.animate.enabled` call, not visually.)
+
+- **`no-mason-bsd.lua`** — on any BSD (`jit.os == "BSD"`), disables
+  `mason.nvim` and `mason-lspconfig.nvim` outright; a no-op everywhere else.
+  Mason's registry has no BSD builds of anything LazyVim asks it for —
+  `stylua`/`shfmt` (its own `ensure_installed`), `lua-language-server` and
+  `clangd` (via mason-lspconfig), the `tree-sitter` CLI — so left on, every
+  launch fails each install and no LSP is enabled. Disabling the plugins
+  beats patching each list: with mason-lspconfig absent, LazyVim's
+  `lsp/init.lua` computes `use_mason = false` for every server and enables
+  it from `$PATH`; conform finds the formatters on `$PATH`; and LazyVim's
+  treesitter helper only reaches for Mason when no `tree-sitter` is on
+  `$PATH`. The tools then come from the OS:
+  `pkg install tree-sitter-cli lua-language-server stylua shfmt llvm` on
+  FreeBSD. **`llvm`, not `llvmNN`**: only the meta-package adds the
+  unversioned `clangd` name (a versioned one installs just `clangdNN`, which
+  the clangd `cmd` would not find). Verified on FreeBSD 15.1 arm64 in a
+  real UI session: `Installed 28/28 languages` with the packaged CLI,
+  `lua_ls` and `clangd` (19.1.7, all 10 `cmd` flags) attaching from
+  `/usr/local/bin`, clangd publishing diagnostics, conform reporting both
+  formatters available, and nothing Mason-related in `:messages`.
 
 - **`bookmarks.lua`** — MattesGroeger/vim-bookmarks. Default keymaps
   (`mm`/`mi`/`mn`/`mp`/`ma`/`mc`/`mx`), unchanged from the old config, none of
@@ -939,7 +961,9 @@ introduced by this port:
   That platform needs the distro's clangd installed (Arch: `clang`,
   Debian/Ubuntu: `clangd`). Verified on an aarch64 Arch box: empty
   notifier history, and clangd attaching from `/usr/bin/clangd` with all
-  10 `cmd` flags. Every other platform is unchanged.
+  10 `cmd` flags. **On the BSDs there is no Mason at all** (see
+  `no-mason-bsd.lua`), so clangd always comes from `$PATH` there. Every
+  other platform is unchanged.
 - **`--cross-file-rename`** is reported obsolete by clangd itself now
   (harmless — cross-file rename is default behavior in modern clangd, the
   flag is just a no-op). **`--function-arg-placeholders`** (LazyVim's own
